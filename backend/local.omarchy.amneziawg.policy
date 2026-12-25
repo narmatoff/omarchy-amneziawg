@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "https://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Omarchy AmneziaWG</vendor>
+  <action id="local.omarchy.amneziawg.access">
+    <description>Control AmneziaWG tunnels</description>
+    <description xml:lang="ru">Управление туннелями AmneziaWG</description>
+    <message>This session needs permission to control AmneziaWG tunnels</message>
+    <message xml:lang="ru">Этой сессии требуется разрешение на управление туннелями AmneziaWG</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>no</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-amneziawg</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">access</annotate>
+  </action>
+  <action id="local.omarchy.amneziawg.edit">
+    <description>Change saved AmneziaWG profiles</description>
+    <description xml:lang="ru">Изменение сохранённых профилей AmneziaWG</description>
+    <message>Authenticate to change saved AmneziaWG profiles</message>
+    <message xml:lang="ru">Подтвердите изменение сохранённых профилей AmneziaWG</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-amneziawg</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">edit</annotate>
+  </action>
+</policyconfig>

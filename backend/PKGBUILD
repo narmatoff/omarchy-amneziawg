@@ -1,0 +1,28 @@
+pkgname=omarchy-amneziawg-backend
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Local AmneziaWG profile management for the Omarchy shell"
+arch=(any)
+license=(MIT)
+depends=(amneziawg-tools iproute2 polkit python systemd)
+optdepends=('amneziawg-go: userspace AmneziaWG implementation'
+            'systemd-resolvconf: resolver integration for profiles that specify DNS')
+source=(manager.py
+        local.omarchy.amneziawg.policy
+        49-omarchy-amneziawg.rules
+        omarchy-amneziawg.sysusers
+        omarchy-amneziawg@.service)
+sha256sums=('775b2170dfa8532068c7d08a4439bd86c1d86961d1b063cf9f5f5d509fb7934e'
+            '90d53f4ea133af9aca9b75fe0d3c19d35639a609b8eb577a4a792fdb890e37da'
+            'a2d8e5f8da89134ad42a5e73b6971b9012d48d1a60e724af352f6f1d183160b0'
+            'c7ab5509e68731cd6193e0f460e7d4d7708f5d2f5a03d498b4fb9cdd8722f173'
+            '63592a448bd20838844f378a47bd1dd08f8ddf920adaf31de6ff4b7efb72e376')
+
+package() {
+    install -Dm755 manager.py "$pkgdir/usr/bin/omarchy-amneziawg"
+    install -Dm644 local.omarchy.amneziawg.policy "$pkgdir/usr/share/polkit-1/actions/local.omarchy.amneziawg.policy"
+    install -Dm644 49-omarchy-amneziawg.rules "$pkgdir/usr/share/polkit-1/rules.d/49-omarchy-amneziawg.rules"
+    install -Dm644 omarchy-amneziawg.sysusers "$pkgdir/usr/lib/sysusers.d/omarchy-amneziawg.conf"
+    install -Dm644 omarchy-amneziawg@.service "$pkgdir/usr/lib/systemd/system/omarchy-amneziawg@.service"
+    install -Dm644 "$startdir/../LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

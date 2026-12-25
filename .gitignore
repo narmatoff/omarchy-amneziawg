@@ -1,0 +1,5 @@
+__pycache__/
+*.pkg.tar.*
+/backend/pkg/
+/backend/src/
+/backend/*.log
