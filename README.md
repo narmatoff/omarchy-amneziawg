@@ -7,15 +7,33 @@ Manage AmneziaWG tunnels from the Omarchy bar. The shield shows whether a tunnel
 ## Requirements
 
 - Omarchy 4.6 or newer, with the Omarchy shell and its PolicyKit agent.
-- `amneziawg-tools` and either an AmneziaWG kernel module or `amneziawg-go`. Install these through your Arch package sources.
-- Python, systemd, PolicyKit, and iproute2 for the backend. Building its package uses Arch's `base-devel` tools.
+- `amneziawg-tools` and either an AmneziaWG kernel module or `amneziawg-go`. The setup action installs missing packages through Omarchy.
+- Python, systemd, PolicyKit, and iproute2 for the system component. The packaged backend is architecture-independent.
 - A working `resolvconf` implementation for profiles that set DNS. Omarchy can use `systemd-resolvconf` with systemd-resolved. Default-route profiles need nftables or iptables as supported by `awg-quick`.
 
 ## Install
 
-Install the widget and the backend separately. The widget runs in the Omarchy shell. The backend is a local Arch package that installs the helper, PolicyKit actions, and the systemd tunnel unit.
+Add the widget using Omarchy's plugin manager:
 
-Copy the full reviewed commit SHA from the marketplace listing and insert it below. The build starts only after Git has checked out that commit in detached mode and verified `HEAD` against the supplied SHA.
+```sh
+omarchy plugin add https://github.com/narmatoff/omarchy-amneziawg.git --enable
+```
+
+Click the shield in the bar and choose **Set up AmneziaWG**. Confirm the administrator prompt in the Omarchy terminal. Setup installs missing dependencies, verifies the downloaded backend package against a pinned SHA-256, and prepares access for your desktop user. Reopen the shield to import a profile. If the terminal asks you to sign out, sign out and back in to activate group membership.
+
+The [backend package](https://github.com/narmatoff/omarchy-amneziawg/releases/tag/backend-v1.1.1) was built from the [reviewed 1.1.1 commit](https://github.com/narmatoff/omarchy-amneziawg/commit/0ad902c2c4b880f4a9d03bc90a4137ff7cc40095). It installs the system helper, PolicyKit actions and systemd tunnel unit.
+
+After initial setup, the gear in the panel opens the same action for repair or backend upgrades. If an upgrade is needed, disconnect the AmneziaWG tunnels first.
+
+To place the widget alongside the network icon, run:
+
+```sh
+omarchy bar move narmatoff.amneziawg --after omarchy.network
+```
+
+### Build the backend from source
+
+If you prefer to build the backend, install Arch's `base-devel` and the AmneziaWG dependencies first. Copy the full reviewed commit SHA from the marketplace listing and insert it below. The build starts only after Git has checked out that commit in detached mode and verified `HEAD` against the supplied SHA.
 
 ```bash
 reviewed_commit='PASTE_THE_FULL_REVIEWED_COMMIT_SHA_HERE'
@@ -35,24 +53,14 @@ reviewed_commit='PASTE_THE_FULL_REVIEWED_COMMIT_SHA_HERE'
 )
 ```
 
-Prepare the profile directory and grant your local desktop user access to the tunnel controls:
+If you built the backend yourself, prepare storage and grant access with **Set up AmneziaWG** in the widget, or run:
 
 ```sh
 sudo install -d -m 0700 -o root -g root /etc/amnezia/amneziawg
 sudo gpasswd --add "$(id -un)" omarchy-amneziawg
 ```
 
-Sign out and back in to apply group membership. Add the widget:
-
-```sh
-omarchy plugin add https://github.com/narmatoff/omarchy-amneziawg.git --enable
-```
-
-The widget can be positioned alongside the network icon with:
-
-```sh
-omarchy bar move narmatoff.amneziawg --after omarchy.network
-```
+Sign out and back in to apply group membership.
 
 ## Use
 
@@ -67,7 +75,7 @@ The panel also recognizes existing profiles in `/etc/amnezia/amneziawg/`. Files 
 - The `omarchy-amneziawg` group grants an active local session permission to list profile names and start or stop the plugin's tunnels. Add only users you trust to change the machine's network routes.
 - Import, replacement, and deletion require administrator authentication through PolicyKit. The file picker opens the source file with the desktop user's permissions and sends its contents to the helper through standard input.
 - The backend stores imports as root-only files and uses `awg-quick` via its own systemd unit. It checks a section-specific list of supported fields on import, replacement, connection, and disconnection. Shell hooks, automatic config rewrites, and unknown fields are rejected. The unit suppresses raw parser output because it can include configuration values.
-- Installation and upgrades of the widget use Omarchy's plugin manager. Installation of the backend and changes to profile directories or group membership are separate, explicit commands.
+- The Omarchy plugin manager handles widget installation and upgrades. The setup action starts only when clicked and requests administrator approval in the terminal for backend installation and group access.
 
 Supported fields are case-insensitive.
 

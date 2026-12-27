@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import QtQuick.Dialogs as Dialogs
+import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
 import qs.Commons as Commons
@@ -25,6 +26,7 @@ Panel {
   readonly property bool connected: profiles.some(profile => profile.status === "active" || profile.status === "external")
   readonly property bool canEdit: selected !== null && (selected.status === "inactive" || selected.status === "failed")
   readonly property bool ready: initialized && statusError === ""
+  readonly property bool needsSetup: ["error.setup", "error.session", "error.storage"].includes(statusError)
   property bool initialized: false
   property string statusError: ""
   property string actionError: ""
@@ -44,6 +46,17 @@ Panel {
 
   function refresh() {
     if (!scan.running && !busy) scan.running = true
+  }
+
+  function setupBackend() {
+    const url = Qt.resolvedUrl("setup/install-backend.sh").toString()
+    if (!url.startsWith("file:///")) return
+    const path = decodeURIComponent(url.slice("file://".length))
+    root.close()
+    Quickshell.execDetached([
+      "omarchy", "launch", "or", "focus", "tui", "--app-id=org.omarchy.amneziawg.setup",
+      "--title=" + strings.t("setup"), "/usr/bin/bash", path, strings.language
+    ])
   }
 
   function response(raw) {
@@ -221,12 +234,22 @@ Panel {
               font.pixelSize: root.fontTokens.title
             }
             Button {
+              visible: root.ready
               text: strings.t("import")
               iconText: "\u{F0415}"
               focusable: true
               bordered: true
               enabled: root.ready && !root.busy && root.form === ""
               onClicked: root.pick("import")
+            }
+            Button {
+              visible: root.ready
+              enabled: !root.busy && root.form === ""
+              iconText: "\u{F0493}"
+              tooltipText: strings.t("setup")
+              Accessible.name: tooltipText
+              focusable: true
+              onClicked: root.setupBackend()
             }
           }
 
@@ -401,12 +424,25 @@ Panel {
             wrapMode: Text.Wrap
           }
 
-          Button {
+          RowLayout {
+            Layout.fillWidth: true
             visible: root.statusError !== ""
-            enabled: !scan.running && !root.busy
-            focusable: true
-            text: strings.t("retry")
-            onClicked: root.refresh()
+
+            Button {
+              visible: root.needsSetup
+              enabled: !root.busy
+              focusable: true
+              bordered: true
+              selected: true
+              text: strings.t("setup")
+              onClicked: root.setupBackend()
+            }
+            Button {
+              enabled: !scan.running && !root.busy
+              focusable: true
+              text: strings.t("retry")
+              onClicked: root.refresh()
+            }
           }
         }
       }
