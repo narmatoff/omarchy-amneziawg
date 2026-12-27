@@ -15,14 +15,24 @@ Manage AmneziaWG tunnels from the Omarchy bar. The shield shows whether a tunnel
 
 Install the widget and the backend separately. The widget runs in the Omarchy shell. The backend is a local Arch package that installs the helper, PolicyKit actions, and the systemd tunnel unit.
 
-Clone this repository and inspect `backend/` before building. To build from a marketplace-reviewed snapshot, check out the full commit shown on the listing before running `makepkg`.
+Copy the full reviewed commit SHA from the marketplace listing and insert it below. The build starts only after Git has checked out that commit in detached mode and verified `HEAD` against the supplied SHA.
 
-```sh
-git clone https://github.com/narmatoff/omarchy-amneziawg.git
-cd omarchy-amneziawg
-omarchy plugin validate .
-cd backend
-makepkg --syncdeps --install
+```bash
+reviewed_commit='PASTE_THE_FULL_REVIEWED_COMMIT_SHA_HERE'
+(
+  set -eu
+  if ! [[ $reviewed_commit =~ ^[0-9a-f]{40}$ ]]; then
+    printf '%s\n' 'Enter the full reviewed commit SHA from the marketplace listing.' >&2
+    exit 1
+  fi
+  git clone --no-checkout https://github.com/narmatoff/omarchy-amneziawg.git omarchy-amneziawg
+  cd omarchy-amneziawg
+  git checkout --detach "$reviewed_commit"
+  test "$(git rev-parse HEAD)" = "$reviewed_commit"
+  omarchy plugin validate .
+  cd backend
+  makepkg --syncdeps --install
+)
 ```
 
 Prepare the profile directory and grant your local desktop user access to the tunnel controls:
@@ -56,8 +66,13 @@ The panel also recognizes existing profiles in `/etc/amnezia/amneziawg/`. Files 
 
 - The `omarchy-amneziawg` group grants an active local session permission to list profile names and start or stop the plugin's tunnels. Add only users you trust to change the machine's network routes.
 - Import, replacement, and deletion require administrator authentication through PolicyKit. The file picker opens the source file with the desktop user's permissions and sends its contents to the helper through standard input.
-- The backend stores imports as root-only files and uses `awg-quick` via its own systemd unit. It rejects configuration shell hooks and `SaveConfig=true`. The unit suppresses raw parser output because it can include configuration values.
+- The backend stores imports as root-only files and uses `awg-quick` via its own systemd unit. It checks a section-specific list of supported fields on import, replacement, connection, and disconnection. Shell hooks, automatic config rewrites, and unknown fields are rejected. The unit suppresses raw parser output because it can include configuration values.
 - Installation and upgrades of the widget use Omarchy's plugin manager. Installation of the backend and changes to profile directories or group membership are separate, explicit commands.
+
+Supported fields are case-insensitive.
+
+- `[Interface]` accepts `PrivateKey`, `ListenPort`, `FwMark`, `Address`, `DNS`, `MTU`, `Table`, `SaveConfig=false`, `Jc`, `Jmin`, `Jmax`, `S1`–`S4`, `H1`–`H4`, `I1`–`I5`, `HeaderProtectionKey`, `ContentPaddingAddition`, `RekeyAfterTime`, `RekeyTimeout`, `RejectAfterTime`, `KeepaliveTimeout`, `MaxHandshakeAttempts`, `RandomTrailers`, and `DisableCookies`.
+- `[Peer]` accepts `PublicKey`, `PresharedKey`, `Endpoint`, `AllowedIPs`, `PersistentKeepalive`, and `AdvancedSecurity`.
 
 ## Remove
 

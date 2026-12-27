@@ -2,8 +2,10 @@ import os
 import runpy
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 
 manager = runpy.run_path(str(Path(__file__).resolve().parents[1] / "backend/manager.py"))
@@ -43,6 +45,46 @@ class ProfileValidation(unittest.TestCase):
         for config in (PROFILE.replace(b"Jc", b"J\0c"), PROFILE.replace(b"[Interface]", b"[Unknown]")):
             with self.subTest(config=config), self.assertRaisesRegex(Problem, "^invalid_config$"):
                 parse_config(config)
+
+    def test_accepts_current_amnezia_fields_in_their_own_sections(self):
+        config = PROFILE.replace(
+            b"S3 = 20",
+            b"s3 = 20\nI1 = <b 0x0102>\nRandomTrailers = off\nContentPaddingAddition = 4",
+        ).replace(b"AllowedIPs", b"AdvancedSecurity = on\nEndpoint = vpn.example:51820\nAllowedIPs")
+        self.assertEqual(parse_config(config), (config, {4, 6}))
+
+    def test_rejects_unknown_fields_and_fields_in_the_wrong_section(self):
+        for old, new in (
+            (b"Jc", b"FutureInterfaceOption"),
+            (b"AllowedIPs", b"FuturePeerOption"),
+            (b"Jc", b"Endpoint"),
+            (b"AllowedIPs", b"Table"),
+        ):
+            with self.subTest(field=new), self.assertRaisesRegex(Problem, "^unsupported_directive$"):
+                parse_config(PROFILE.replace(old, new))
+
+    def test_invalid_import_is_rejected_before_saving(self):
+        scope = manager["edit"].__globals__
+        config = PROFILE.replace(b"AllowedIPs", b"FuturePeerOption")
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "incoming.conf"
+            stdin = SimpleNamespace(buffer=BytesIO(config))
+            with patch.dict(scope, {"PROFILES": target.parent, "sys": SimpleNamespace(stdin=stdin)}):
+                with self.assertRaisesRegex(Problem, "^unsupported_directive$"):
+                    manager["edit"]("import", target, False)
+            self.assertEqual(list(target.parent.iterdir()), [])
+
+    def test_existing_profile_is_validated_before_systemd_is_called(self):
+        scope = manager["control"].__globals__
+        config = PROFILE.replace(b"Jc", b"FutureInterfaceOption")
+        service_call = Mock()
+        profile = Path("/etc/amnezia/amneziawg/demo.conf")
+        with patch.dict(scope, {"read_file": lambda *args, **kwargs: config, "run_service": service_call}):
+            with self.assertRaisesRegex(Problem, "^unsupported_directive$"):
+                manager["control"]("start", "demo", profile, set(), "inactive")
+            with self.assertRaisesRegex(Problem, "^unsupported_directive$"):
+                manager["control"]("stop", "demo", profile, {"demo"}, "active")
+        service_call.assert_not_called()
 
     def test_rejects_dns_search_without_server(self):
         with self.assertRaisesRegex(Problem, "^dns_address$"):

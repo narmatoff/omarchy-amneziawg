@@ -44,5 +44,6 @@
   "error.start_failed": "The tunnel failed to start. Check the configuration and server address.",
   "error.stop_failed": "The tunnel failed to stop.",
   "error.storage": "Check ownership and permissions of the AmneziaWG profile folder and files.",
-  "error.unsafe_config": "Configurations with shell hooks or SaveConfig enabled cannot be used here."
+  "error.unsafe_config": "Configurations with shell hooks or SaveConfig enabled cannot be used here.",
+  "error.unsupported_directive": "The configuration contains an unsupported field or a field in the wrong section."
 }

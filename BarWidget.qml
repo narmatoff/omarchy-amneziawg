@@ -70,7 +70,7 @@ Panel {
   function errorKey(value) {
     const allowed = ["auth", "backend", "busy", "dns_address", "exists", "external", "invalid_config",
       "invalid_file", "invalid_name", "invalid_request", "missing", "profile_active", "route_conflict",
-      "start_failed", "stop_failed", "storage", "unsafe_config"]
+      "start_failed", "stop_failed", "storage", "unsafe_config", "unsupported_directive"]
     return "error." + (allowed.includes(value) ? value : "backend")
   }
 

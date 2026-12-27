@@ -21,6 +21,23 @@ NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}")
 KEY = re.compile(r"[A-Za-z0-9+/]{43}=")
 DOMAIN = re.compile(r"~?(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,251}|\.)")
 HOOKS = {"preup", "postup", "predown", "postdown"}
+# Data options understood by awg and awg-quick. Review new directives before
+# allowing them in a profile read by the system service.
+DIRECTIVES = {
+    "interface": frozenset({
+        "privatekey", "listenport", "fwmark",
+        "address", "dns", "mtu", "table", "saveconfig",
+        "jc", "jmin", "jmax", "s1", "s2", "s3", "s4",
+        "h1", "h2", "h3", "h4", "i1", "i2", "i3", "i4", "i5",
+        "headerprotectionkey", "contentpaddingaddition",
+        "rekeyaftertime", "rekeytimeout", "rejectaftertime", "keepalivetimeout",
+        "maxhandshakeattempts", "randomtrailers", "disablecookies",
+    }),
+    "peer": frozenset({
+        "publickey", "presharedkey", "endpoint", "allowedips",
+        "persistentkeepalive", "advancedsecurity",
+    }),
+}
 SYSTEMCTL = "/usr/bin/systemctl"
 ENV = {"PATH": "/usr/bin", "LC_ALL": "C"}
 
@@ -57,7 +74,7 @@ def import_file(url):
 
 
 def parse_config(data):
-    """Validate awg-quick directives. Keep the original AWG peer parameters."""
+    """Validate both configuration sections before saving or using a profile."""
     if not 0 < len(data) <= MAX_SIZE:
         raise Problem("invalid_file")
     try:
@@ -78,12 +95,15 @@ def parse_config(data):
             sections.append((section, {}))
             continue
         field, equals, value = line.partition("=")
-        key = field.strip(" \t").lower()
+        field = field.strip(" \t")
         value = value.strip(" \t")
+        if not section or not equals or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", field):
+            raise Problem("invalid_config")
+        key = field.lower()
         if key in HOOKS or (key == "saveconfig" and value != "false"):
             raise Problem("unsafe_config")
-        if not section or not equals or not re.fullmatch(r"[a-z][a-z0-9]*", key):
-            raise Problem("invalid_config")
+        if key not in DIRECTIVES[section]:
+            raise Problem("unsupported_directive")
         sections[-1][1].setdefault(key, []).append(value)
 
     if not sections or sections[0][0] != "interface" or any(

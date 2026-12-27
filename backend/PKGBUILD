@@ -1,5 +1,5 @@
 pkgname=omarchy-amneziawg-backend
-pkgver=1.1.0
+pkgver=1.1.1
 pkgrel=1
 pkgdesc="Local AmneziaWG profile management for the Omarchy shell"
 arch=(any)
@@ -12,7 +12,7 @@ source=(manager.py
         49-omarchy-amneziawg.rules
         omarchy-amneziawg.sysusers
         omarchy-amneziawg@.service)
-sha256sums=('775b2170dfa8532068c7d08a4439bd86c1d86961d1b063cf9f5f5d509fb7934e'
+sha256sums=('0f83cbe2b2328b82525af2db496abd0b6293d940e9a7f14836fda355cc1351c2'
             '90d53f4ea133af9aca9b75fe0d3c19d35639a609b8eb577a4a792fdb890e37da'
             'a2d8e5f8da89134ad42a5e73b6971b9012d48d1a60e724af352f6f1d183160b0'
             'c7ab5509e68731cd6193e0f460e7d4d7708f5d2f5a03d498b4fb9cdd8722f173'
