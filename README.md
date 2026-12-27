@@ -13,19 +13,19 @@ Manage AmneziaWG tunnels from the Omarchy bar. The shield shows whether a tunnel
 
 ## Install
 
-Add the widget using Omarchy's plugin manager:
+Use Omarchy's plugin manager to add and enable the widget.
 
 ```sh
 omarchy plugin add https://github.com/narmatoff/omarchy-amneziawg.git --enable
 ```
 
-Click the shield in the bar and choose **Set up AmneziaWG**. Confirm the administrator prompt in the Omarchy terminal. Setup installs missing dependencies, verifies the downloaded backend package against a pinned SHA-256, and prepares access for your desktop user. Reopen the shield to import a profile. If the terminal asks you to sign out, sign out and back in to activate group membership.
+Click the shield in the bar and choose **Set up AmneziaWG**. Confirm the administrator prompt in the Omarchy terminal. Setup installs missing dependencies, verifies the bundled backend package against a pinned SHA-256, and prepares access for your desktop user. Reopen the shield to import a profile. If the terminal asks you to sign out, sign out and back in to activate group membership.
 
-The [backend package](https://github.com/narmatoff/omarchy-amneziawg/releases/tag/backend-v1.1.1) was built from the [reviewed 1.1.1 commit](https://github.com/narmatoff/omarchy-amneziawg/commit/0ad902c2c4b880f4a9d03bc90a4137ff7cc40095). It installs the system helper, PolicyKit actions and systemd tunnel unit.
+This repository includes the [backend package](https://github.com/narmatoff/omarchy-amneziawg/releases/tag/backend-v1.1.1) built from the [reviewed 1.1.1 commit](https://github.com/narmatoff/omarchy-amneziawg/commit/0ad902c2c4b880f4a9d03bc90a4137ff7cc40095). It installs the system helper, PolicyKit actions and systemd tunnel unit.
 
 After initial setup, the gear in the panel opens the same action for repair or backend upgrades. If an upgrade is needed, disconnect the AmneziaWG tunnels first.
 
-To place the widget alongside the network icon, run:
+Place the widget alongside the network icon with Omarchy's bar manager.
 
 ```sh
 omarchy bar move narmatoff.amneziawg --after omarchy.network
@@ -53,7 +53,7 @@ reviewed_commit='PASTE_THE_FULL_REVIEWED_COMMIT_SHA_HERE'
 )
 ```
 
-If you built the backend yourself, prepare storage and grant access with **Set up AmneziaWG** in the widget, or run:
+If you built the backend yourself, prepare storage and grant access with **Set up AmneziaWG** in the widget or these commands.
 
 ```sh
 sudo install -d -m 0700 -o root -g root /etc/amnezia/amneziawg

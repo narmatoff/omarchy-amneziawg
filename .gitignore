@@ -1,5 +1,6 @@
 __pycache__/
 *.pkg.tar.*
+!/packages/*.pkg.tar.xz
 /backend/pkg/
 /backend/src/
 /backend/*.log

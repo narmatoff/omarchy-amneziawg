@@ -7,7 +7,6 @@ readonly backend_version="1.1.1-1"
 readonly asset="$backend-$backend_version-any.pkg.tar.xz"
 readonly backend_commit="0ad902c2c4b880f4a9d03bc90a4137ff7cc40095"
 readonly sha256="364e2b581a14900a9cdd4868be1a8fdfccf6837601e06464e3d80e36e69458e4"
-readonly repository="https://github.com/narmatoff/omarchy-amneziawg"
 readonly profile_dir="/etc/amnezia/amneziawg"
 readonly access_group="omarchy-amneziawg"
 readonly language="${1:-en}"
@@ -61,10 +60,8 @@ if [[ -z $installed ]] || (( $(vercmp "${installed#* }" "$backend_version") < 0 
         fi
     fi
     scratch=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/omarchy-amneziawg.XXXXXXXX")
-    say "Downloading the backend built from reviewed commit $backend_commit." "Загружаю системный пакет из проверенного коммита $backend_commit."
-    curl --disable --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-        --max-time 90 --max-filesize 1048576 --output "$scratch/$asset" \
-        "$repository/releases/download/backend-v1.1.1/$asset"
+    say "Verifying the backend built from reviewed commit $backend_commit." "Проверяю системный пакет из проверенного коммита $backend_commit."
+    cp -- "$(dirname -- "${BASH_SOURCE[0]}")/../packages/$asset" "$scratch/$asset"
     if ! printf '%s  %s\n' "$sha256" "$scratch/$asset" | /usr/bin/sha256sum --check --status; then
         say "The package checksum differs from the reviewed build." "Контрольная сумма пакета отличается от проверенной сборки." >&2
         exit 1
@@ -96,7 +93,7 @@ if (( ${#repo_packages[@]} )); then
     omarchy pkg add "${repo_packages[@]}"
 fi
 if (( ${#aur_packages[@]} )); then
-    say "Installing these dependencies from the AUR: ${aur_packages[*]}." "Устанавливаю зависимости из AUR: ${aur_packages[*]}."
+    say "Installing ${aur_packages[*]} from the AUR." "Устанавливаю из AUR пакеты ${aur_packages[*]}."
     omarchy pkg aur add "${aur_packages[@]}"
 fi
 if [[ -n $scratch ]]; then
